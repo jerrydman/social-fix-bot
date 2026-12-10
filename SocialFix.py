@@ -76,12 +76,16 @@ def fix_instagram(url: str, domain: str | None = None) -> str:
 
 
 def embed_ok(msg: discord.Message, need_video: bool) -> bool:
-    """True if Discord built a usable embed. Reels/TV need an actual video
-    embed; a thumbnail-only embed means the proxy failed to get the video."""
+    """True if Discord built any embed. Logs what it got so a failure is
+    diagnosable. (need_video is kept for logging only: requiring a video-type
+    embed rejected working instagramfix.com embeds.)"""
     if not msg.embeds:
         return False
-    if need_video:
-        return any(e.type == "video" or e.video.url for e in msg.embeds)
+    for e in msg.embeds:
+        log.info(
+            f"Embed type={e.type!r} video={bool(e.video.url)} "
+            f"image={bool(e.image.url or e.thumbnail.url)} url={e.url}"
+        )
     return True
 
 
